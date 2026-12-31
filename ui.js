@@ -30,7 +30,11 @@ const css=el('style'); css.textContent=`
 #uiInfo.on{display:block}.playing #uiInfo,.touring #uiInfo,.ui-card #uiInfo,.ui-side #uiInfo,.ui-pick #uiInfo{display:none}
 .ui-who:not(.playing):not(.touring) #who{display:block!important;top:64px!important;right:8px;pointer-events:none}
 #uiMore{min-width:44px;padding:4px 10px;font-size:20px}
-body:not(.ui-more) #gsnd,body:not(.ui-more) #gfx,body:not(.ui-more) #quit{display:none!important}
+#gsnd,#gfx,#quit{display:none!important}
+#uiShade{position:fixed;inset:0;z-index:7;background:rgba(6,4,22,.45);display:none}#uiShade.on{display:block}
+#uiPlayMenu{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100vw);max-height:80vh;overflow:auto;background:#171338;border:2px solid var(--gold);border-radius:20px 20px 0 0;padding:12px 14px 20px}
+#uiPlayMenu .uiG{margin-top:10px}#uiPlayMenu button.off{opacity:.55;font-size:12.5px;white-space:normal}#uiPlayMenu button.out{border-color:#ff9a9a}#uiPlayMenu ul{margin:12px 0 0;padding-left:20px;font-size:15px;line-height:1.55}
+.playing.ui-pick #pick{bottom:12px!important;z-index:8}.playing.ui-pick #uiX{z-index:9;top:64px}
 #qc.ui-fold .steps,#qc.ui-fold .steps~p{display:none}
 .uiHow{font-size:14px;padding:6px 14px;margin:0 0 2px}
 @media(max-width:760px){#hud{flex-wrap:nowrap!important;gap:8px!important;padding:8px!important}#hud .t{display:none}#hud .r{flex-wrap:wrap;justify-content:flex-end}#pw{font-size:0!important}#pw::after{content:"✦ ใช้พลัง";font-size:14px}}
@@ -44,7 +48,7 @@ const shut=el('button','','ปิด'); shut.id='uiX';
 const menu=el('div','uiL'); menu.id='uiMenu'; const stages=el('div','uiL'); stages.id='uiStages';
 B.append(menuBtn,play,info,shut,menu,stages);
 const close=()=>{ menu.classList.remove('on'); stages.classList.remove('on'); B.classList.remove('ui-pick','ui-side','ui-card'); };
-shut.onclick=close;
+shut.onclick=()=>{ close(); if(B.classList.contains('playing')) resume(); };
 const head=t=>{ const h=el('div','uiH',t), x=el('button','','✕'); x.setAttribute('aria-label','ปิด'); x.onclick=close; h.append(x); return h; };
 
 /* เลือกด่าน */
@@ -70,7 +74,7 @@ function draw(){
 }
 menuBtn.onclick=()=>{ close(); draw(); menu.classList.add('on'); };
 addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
-$('pick').addEventListener('click',e=>{ if(e.target.closest('button')) B.classList.remove('ui-pick'); });
+$('pick').addEventListener('click',e=>{ if(!e.target.closest('button')) return; B.classList.remove('ui-pick'); if(B.classList.contains('playing')){ resume(); const g=B.classList.contains('s3')?COSMOS.game3:B.classList.contains('s2')?COSMOS.game2:COSMOS.game; if(g.S&&g.S.phase!=='intro') g.hud(); } });
 $('list').addEventListener('click',e=>{ if(!e.target.closest('button')) return; B.classList.remove('ui-side'); setTimeout(()=>{ info.textContent='อ่านเรื่อง '+$('ct').textContent; info.classList.add('on'); },60); });
 info.onclick=()=>{ close(); B.classList.add('ui-card'); };
 $('home').addEventListener('click',()=>info.classList.remove('on'));
@@ -80,10 +84,33 @@ $('hellgo').addEventListener('click',close);
 let wt=0, last=$('wn').textContent;
 new MutationObserver(()=>{ const n=$('wn').textContent; if(n===last) return; last=n; B.classList.add('ui-who'); clearTimeout(wt); wt=setTimeout(()=>B.classList.remove('ui-who'),3000); }).observe($('who'),{childList:true,subtree:true,characterData:true});
 
-/* ตอนเล่น: ปุ่มเสียง ภาพ ออก อยู่ใน ⋯ */
-const more=el('button','','⋯'); more.id='uiMore'; more.setAttribute('aria-label','ตัวเลือกเพิ่มเติม'); $('quit').parentNode.append(more);
-more.onclick=()=>B.classList.toggle('ui-more');
-new MutationObserver(()=>{ if(!B.classList.contains('playing')){ if(B.classList.contains('ui-more')) B.classList.remove('ui-more'); } else if(B.matches('.ui-pick,.ui-side,.ui-card')||menu.classList.contains('on')||stages.classList.contains('on')) close(); }).observe(B,{attributes:true,attributeFilter:['class']});
+/* ตอนเล่น: เมนู ⋯ (หยุดเวลาขณะเปิด) */
+const C=COSMOS, more=el('button','','⋯'); more.id='uiMore'; more.setAttribute('aria-label','เมนูขณะเล่น'); $('quit').parentNode.append(more);
+const shade=el('div'); shade.id='uiShade'; const pm=el('div'); pm.id='uiPlayMenu'; shade.append(pm); B.append(shade);
+const HOW=[['ตอบคำถามจากเนื้อเรื่อง แล้วจะได้ชิ้นส่วนจักรวาล','แตะป้ายสีทองเพื่อวางให้ถูกที่','ตอบถูกครั้งแรกได้ 10 วางถูกครั้งแรกได้ 5'],
+ ['อ่านบันทึกกรรมของดวงวิญญาณ','แตะภูมิที่ตรงกับกรรม หรือเปิดสมุดนิรยบาลช่วย','ถูกครั้งแรกได้ 10 ตอบเร็วโดยไม่เปิดสมุดได้โบนัส 5'],
+ ['ลากนิ้วหรือเลื่อนเมาส์เพื่อบิน 4 ทิศ','เก็บดวงบุญแถวละ 1 ดวง หลบดวงบาป','ตอบคำถามที่ประตูเพื่อขึ้นสวรรค์ชั้นต่อไป']];
+const stage=()=>B.classList.contains('s3')?2:B.classList.contains('s2')?1:0, game=()=>[C.game,C.game2,C.game3][stage()];
+let since=0;
+const resume=()=>{ const S=C.game2&&C.game2.S; if(C.paused&&S&&S.t0) S.t0+=performance.now()-since; C.paused=false; };
+const shut2=()=>{ shade.classList.remove('on'); B.classList.remove('ui-pick'); resume(); };
+function playMenu(){
+ const n=stage(), S=game().S, can=S&&(S.power||S.phase==='intro');
+ pm.textContent=''; const h=el('div','uiH','พักเกม'), x=el('button','','✕'); x.setAttribute('aria-label','เล่นต่อ'); x.onclick=shut2; h.append(x); pm.append(h);
+ const g=el('div','uiG'); pm.append(g);
+ const add=(t,fn)=>{ const b=el('button','',t); b.onclick=fn; g.append(b); return b; };
+ const on=id=>$(id).getAttribute('aria-pressed')==='true';
+ add(on('gsnd')?'ดนตรี : เปิด':'ดนตรี : ปิด',()=>{ click('gsnd'); playMenu(); });
+ add(on('gfx')?'เสียง : เปิด':'เสียง : ปิด',()=>{ click('gfx'); playMenu(); });
+ add($('ql').textContent,()=>{ click('ql'); playMenu(); });
+ if(n<2) add('จัดมุมกล้องใหม่',()=>{ shut2(); game().view(); });
+ add('วิธีเล่น',()=>{ if(pm.querySelector('ul')) return; const u=el('ul'); HOW[n].forEach(t=>u.append(el('li','',t))); pm.append(u); });
+ add(can?'เปลี่ยนอวตาร':'ใช้พลังแล้ว เปลี่ยนอวตารไม่ได้',()=>{ if(!can){ return; } pm.textContent=''; const h2=el('div','uiH','เลือกอวตาร'), y=el('button','','✕'); y.onclick=shut2; h2.append(y); pm.append(h2); shade.classList.remove('on'); B.classList.add('ui-pick'); }).classList.toggle('off',!can);
+ add('ออกจากด่าน',()=>{ shut2(); click('quit'); }).classList.add('out');
+}
+more.onclick=()=>{ if(!C.paused){ since=performance.now(); C.paused=true; } playMenu(); shade.classList.add('on'); };
+shade.onclick=e=>{ if(e.target===shade) shut2(); };
+let was=false; new MutationObserver(()=>{ const p=B.classList.contains('playing'); if(p&&!was) close(); if(!p&&was) shut2(); was=p; }).observe(B,{attributes:true,attributeFilter:['class']});
 /* หน้าเริ่มด่าน: พับวิธีเล่นไว้ */
 const qc=$('qc');
 new MutationObserver(()=>{ const u=qc.querySelector('.steps'); if(!u){ qc.classList.remove('ui-fold'); return; } if(qc.querySelector('.uiHow')) return; qc.classList.add('ui-fold'); const b=el('button','uiHow','วิธีเล่น'); b.onclick=()=>qc.classList.toggle('ui-fold'); u.before(b); }).observe(qc,{childList:true});

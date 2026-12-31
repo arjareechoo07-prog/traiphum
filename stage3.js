@@ -107,7 +107,7 @@ function adv(dt){ if(S.phase==='lead'){ S.lt+=dt/(calm?.1:1.9); if(S.lt>=1){ S.p
  if(w&&S.clock>=w.ta) hit(); if(S.phase==='fly'&&S.clock>=S.end) arrive(); }
 const put=(o,nx,ny,D,s)=>{ const tn=Math.tan(camera.fov*Math.PI/360); o.position.set(nx*camera.aspect*tn*D,ny*tn*D,-D); if(s!==undefined) o.scale.setScalar(s*tn*D); };
 const HY=()=>port()?-.42:-.46, HZ=.2, YR=()=>port()?[-.74,-.06]:[-.68,-.1];
-const tick0=C.tick; C.tick=(t,dt)=>{ tick0(t,dt); if(!S) return; adv(dt); if(!S) return; const fly=S.phase==='fly'||S.phase==='lead';
+const tick0=C.tick; C.tick=(t,dt)=>{ tick0(t,dt); if(!S) return; adv(C.paused?0:dt); if(!S) return; const fly=S.phase==='fly'||S.phase==='lead';
  if(fly){ const p=cl(S.clock/S.end,0,1); pose(S.i,p,cp,ct); if(S.phase==='lead'){ const e=cl(S.lt,0,1), k=e*e*(3-2*e); cp.lerpVectors(c0,cp,k); ct.lerpVectors(t0,ct,k); cp.y+=Math.sin(k*Math.PI)*7; } camera.position.copy(cp); controls.target.copy(ct); camera.lookAt(ct); if(!calm) camera.rotateZ((S.x-S.tx)*.05); if(camera.view&&camera.view.enabled) camera.clearViewOffset(); camera.updateMatrixWorld(); C.steer={x:S.tx*laneX(),y:S.ty,s:port()?.27:.36};
   rig.visible=lot.visible=true; rig.position.copy(camera.position); rig.quaternion.copy(camera.quaternion); lot.position.copy(rig.position); lot.quaternion.copy(rig.quaternion);
   const D0=16.8, R=ta=>1+FAR*(ta-S.clock)/S.LA, dep=r=>D0*(1+.9*(1-1/r)), sy=(r,y=S.y)=>HZ+(y-HZ)/r, sx=(x,r)=>x*laneX()*(1-.22*(1-1/r)), show=S.phase==='fly', w=S.wv[S.w];
@@ -117,5 +117,5 @@ const tick0=C.tick; C.tick=(t,dt)=>{ tick0(t,dt); if(!S) return; adv(dt); if(!S)
  /* แสงบุญที่เก็บได้ โคจรรอบตัวสัตว์หิมพานต์ */
  const hs=heroP.scale.y, on=S.phase!=='intro'; halo.visible=on; halo.position.copy(hero.position); halo.scale.setScalar(hs*(1.5+S.beads*.075)); halo.material.opacity=cl(.12+S.beads*.035,0,.6);
  beads.forEach((b,i)=>{ b.visible=on&&i<S.beads; if(!b.visible) return; const a=(calm?0:t*1.1)+i/Math.max(1,S.beads)*Math.PI*2, k=.62+.1*(i%3); v.set(Math.cos(a)*hs*k,Math.sin(a)*hs*k*.42-hs*.06+(i%3-1)*hs*.1,Math.sin(a)*hs*.3).applyQuaternion(camera.quaternion); b.position.copy(hero.position).add(v); b.scale.setScalar(hs*.17*(1+.2*Math.sin(t*5+i))); }); };
-$('start3').onclick=intro; C.game3={intro,begin,end,adv,pick,WAVES,GATE,get S(){return S}};
+$('start3').onclick=intro; C.game3={hud,intro,begin,end,adv,pick,WAVES,GATE,get S(){return S}};
 }
