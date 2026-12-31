@@ -44,6 +44,7 @@ const CASES=[
 ];
 /* คู่ที่กรรมใกล้กัน จะไม่ขึ้นเป็นตัวเลือกพร้อมกัน */
 const CLASH=[['preta','asura'],['h1','h5'],['h2','h8'],['h4','h6'],['h7','tiracchan'],['h3','h4'],['h1','asura'],['h5','h8'],['preta','h7']];
+COSMOS.CASES=CASES; COSMOS.DEST=DEST;
 const C=COSMOS,G=C.gk,{T,$,camera,controls,scene,lin,calm,AV,hero,heroP,HS,hy,PP,AP,GW}=C,{el,card,tone,burst}=G,P=(x,y,z)=>new T.Vector3(x,y,z), wrap=(d,e=el('p'))=>{ C.wrapTo(d,e); return e; };
 const shuf=a=>{ a=a.slice(); for(let i=a.length;i-->1;){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const clash=(a,b)=>CLASH.some(q=>q.includes(a)&&q.includes(b)&&a!==b);
