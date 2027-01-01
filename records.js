@@ -46,7 +46,9 @@ const STYLE=[
  {t:'ป่าหิมพานต์',bg:'certbg1.jpg',ink:'#17382a',name:'#0e4238',soft:'#33503f',g:[.5,.28],more:'ได้รู้จักป่าหิมพานต์และไตรภูมิพระร่วงอย่างสนุกและเข้าใจ'},
  {t:'เขาพระสุเมรุ',bg:'certbg2.jpg',ink:'#1b2a5a',name:'#14286e',soft:'#2f416e',g:[.8,.55],more:'ท่องเขาพระสุเมรุและเรียนรู้ไตรภูมิพระร่วงอย่างเข้าใจ'},
  {t:'วิมานสวรรค์',bg:'certbg3.jpg',ink:'#3a2a12',name:'#14305c',soft:'#5a451f',g:[.5,.28],more:'ได้เรียนรู้วรรณคดีเรื่องไตรภูมิพระร่วงอย่างสนุกและเข้าใจ'}];
-async function draw(kind){ const K=STYLE[kind],W=1754,H=1240,X=877,c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'),A=window.CERT_ART||{},d=mine();
+/* ลิงก์ดูตัวอย่างสำหรับครู: เติม ?cert ท้ายลิงก์เกม ใช้ชื่อและคะแนนสมมติ ไม่บันทึกอะไร */
+const DEMO=new URLSearchParams(location.search).has('cert'), SAMPLE={name:'นางสาวตัวอย่าง ใจดี',room:'ม.6/1',no:'12'};
+async function draw(kind,demo){ const K=STYLE[kind],W=1754,H=1240,X=877,c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'),A=window.CERT_ART||{},d=demo?{s:{1:90,2:85,3:95}}:mine(),who=demo?SAMPLE:me;
  await Promise.all([['400 94px Chonburi','เกียรติบัตร'],['700 80px Charm','ก1'],['500 40px Mitr','ก1'],['600 40px Mitr','ก1'],['400 40px Sarabun','ก1'],['600 40px Sarabun','ก1']].map(f=>document.fonts.load(...f).catch(()=>0)));
  const [logo,sg,av,bg]=await Promise.all([img(A.logo),img(A.sign),img(AVATAR_IMG[C.getAvatar()]),img(K.bg)]);
  if(bg) x.drawImage(bg,0,0,W,H); else { x.fillStyle='#fbf3df'; x.fillRect(0,0,W,H); }
@@ -58,9 +60,9 @@ async function draw(kind){ const K=STYLE[kind],W=1754,H=1240,X=877,c=document.cr
  x.save(); x.textAlign='center'; x.font='400 128px Chonburi, serif'; x.lineJoin='round'; x.shadowColor='rgba(90,60,0,.35)'; x.shadowBlur=8; x.shadowOffsetY=5; x.strokeStyle='#fff8e2'; x.lineWidth=9; x.strokeText('เกียรติบัตร',X,408); x.shadowColor='transparent'; x.fillStyle=gr; x.fillText('เกียรติบัตร',X,408); x.restore();
  x.fillStyle='rgba(176,134,40,.8)'; x.fillRect(X-270,445,248,2); x.fillRect(X+22,445,248,2); for(const [dx,r] of [[0,10],[-17,4],[17,4]]){ x.beginPath(); x.moveTo(X+dx,446-r); x.lineTo(X+dx+r,446); x.lineTo(X+dx,446+r); x.lineTo(X+dx-r,446); x.fill(); }
  tx('ขอชื่นชม',X,516,'700 40px Charm, cursive',K.soft);
- tx(me.name,X,620,'700 84px Charm, cursive',K.name,820,16);
+ tx(who.name,X,620,'700 84px Charm, cursive',K.name,820,16);
  x.fillStyle='rgba(176,134,40,.75)'; x.fillRect(X-320,645,640,2);
- tx('ชั้น '+me.room+'  เลขที่ '+me.no,X,692,'600 33px Sarabun, sans-serif',K.ink);
+ tx('ชั้น '+who.room+'  เลขที่ '+who.no,X,692,'600 33px Sarabun, sans-serif',K.ink);
  tx('ผ่านภารกิจ “จักรวาลไตรภูมิ” ครบทั้ง 3 ด่าน',X,757,'600 37px Sarabun, sans-serif',K.ink);
  tx(K.more,X,806,'600 31px Sarabun, sans-serif',K.ink);
  const T=sum(d.s); [1,2,3].forEach((i,n)=>{ const p=X+(n-1)*245; tx(String(d.s[i]),p,903,'400 56px Chonburi, serif','#8a6210',200,0); tx(NM[i],p,940,'600 25px Sarabun, sans-serif','#4d3a17',200,0); x.fillStyle='rgba(166,126,44,.45)'; if(n) x.fillRect(p-123,860,2,88); });
@@ -74,18 +76,20 @@ async function draw(kind){ const K=STYLE[kind],W=1754,H=1240,X=877,c=document.cr
  tx('ให้ไว้ ณ วันที่ '+new Date().toLocaleDateString('th-TH-u-ca-buddhist',{day:'numeric',month:'long',year:'numeric'}).replace(/ (พ\.ศ\. )?(\d{4})$/,' พ.ศ. $2'),877,1180,'600 28px Sarabun, sans-serif',K.ink,470,0);
  /* อวตารที่นักเรียนเลือก */ if(av){ const k=Math.min(385/av.height,360/av.width),w=av.width*k,h=av.height*k,ax=262,yb=1165; x.save(); x.translate(ax,yb-8); x.scale(1,.22); const q=x.createRadialGradient(0,0,0,0,0,w*.55); q.addColorStop(0,'rgba(30,30,10,.45)'); q.addColorStop(1,'rgba(30,30,10,0)'); x.fillStyle=q; x.beginPath(); x.arc(0,0,w*.55,0,7); x.fill(); x.restore(); x.drawImage(av,ax-w/2,yb-h,w,h); }
  /* กรอบทองบาง */ const fg=x.createLinearGradient(0,0,W,H); ['#b88a2a','#f3dc8e','#a87718','#f3dc8e','#b88a2a'].forEach((v,i)=>fg.addColorStop(i/4,v)); x.strokeStyle=fg; x.lineWidth=7; x.strokeRect(14,14,W-28,H-28);
+ if(demo){ x.save(); x.translate(X,640); x.rotate(-.35); x.textAlign='center'; x.font='400 260px Chonburi, serif'; x.fillStyle='rgba(150,30,40,.2)'; x.fillText('ตัวอย่าง',0,80); x.restore(); }
  return c; }
 document.head.append(el('style','','.cpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.cpick button{padding:4px;border:3px solid transparent;border-radius:10px;background:none;color:inherit;font:inherit;font-size:13px;line-height:1.3;cursor:pointer}.cpick button[aria-pressed="true"]{border-color:#c9972c;background:rgba(241,199,91,.22)}.cpick img{display:block;width:100%;border-radius:5px;margin-bottom:3px}.cpick span{white-space:nowrap}'));
-let making=false; async function cert(){ if(making) return; if(!me){ sign(cert); return; } if(!done()){ const m=[1,2,3].filter(i=>mine().s[i]===undefined); show(el('h2','','ยังรับเกียรติบัตรไม่ได้'),p('เล่นให้จบครบ 3 ด่านก่อน ยังเหลือด่าน '+m.join(' และ ')),row(...m.map((i,k)=>btn('เล่นด่าน '+i,()=>{ close(); if(document.body.classList.contains('playing')) $('quit').click(); $(i===1?'start':'start'+i).click(); },k?'':'go')),btn('ปิด',close))); return; }
- making=true; show(p('กำลังจัดทำเกียรติบัตร')); try{ const cv=[]; for(let i=0;i<STYLE.length;i++) cv.push(await draw(i));
+let making=false; async function cert(demo){ demo=demo===true; if(making) return; if(!demo&&!me){ sign(cert); return; } if(!demo&&!done()){ const m=[1,2,3].filter(i=>mine().s[i]===undefined); show(el('h2','','ยังรับเกียรติบัตรไม่ได้'),p('เล่นให้จบครบ 3 ด่านก่อน ยังเหลือด่าน '+m.join(' และ ')),row(...m.map((i,k)=>btn('เล่นด่าน '+i,()=>{ close(); if(document.body.classList.contains('playing')) $('quit').click(); $(i===1?'start':'start'+i).click(); },k?'':'go')),btn('ปิด',close))); return; }
+ making=true; show(p('กำลังจัดทำเกียรติบัตร')); try{ const cv=[]; for(let i=0;i<STYLE.length;i++) cv.push(await draw(i,demo));
   const url=cv.map(c=>c.toDataURL('image/jpeg',.9)), blob=await Promise.all(cv.map(c=>new Promise(r=>c.toBlob(r,'image/jpeg',.93))));
   let at=get('trai-cert',0); if(!STYLE[at]) at=0;
   const im=el('img','ci'), note=p('ถ้าปุ่มบันทึกไม่ทำงาน ให้แตะค้างที่ภาพใหญ่ แล้วเลือกบันทึก'), pick=el('div','cpick');
-  const choose=i=>{ at=i; put('trai-cert',i); im.src=url[i]; im.alt='เกียรติบัตรแบบ'+STYLE[i].t+'ของ'+me.name; [...pick.children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i))); };
+  const choose=i=>{ at=i; put('trai-cert',i); im.src=url[i]; im.alt='เกียรติบัตรแบบ'+STYLE[i].t+'ของ'+(demo?SAMPLE:me).name; [...pick.children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i))); };
   STYLE.forEach((s,i)=>{ const b=btn('',()=>choose(i)), t=new Image(); t.src=url[i]; t.alt=''; b.append(t,el('span','',s.t)); pick.append(b); });
-  const save=async()=>{ const b=blob[at], n='เกียรติบัตรจักรวาลไตรภูมิ '+me.name.replace(/[^\u0E00-\u0E7Fa-zA-Z0-9 ]/g,'')+'.jpg', f=new File([b],n,{type:'image/jpeg'}); if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); return; }catch(e){ if(e.name==='AbortError') return; } } const a=el('a'); a.href=URL.createObjectURL(b); a.download=n; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),9000); C.wrapTo('บันทึกแล้ว ดูได้ในโฟลเดอร์ดาวน์โหลด ถ้าไม่พบ ให้แตะค้างที่ภาพใหญ่แล้วเลือกบันทึก',note); };
-  choose(at); show(C.wrapTo('เกียรติบัตรของ '+me.name,el('h2')),p('แตะเลือกแบบที่ชอบ'),pick,im,note,row(btn('บันทึกเกียรติบัตร',save,'go'),btn('ชื่อผิด แก้ชื่อ',rename),btn('ปิด',close))); hp.className='wide'; }catch(e){ show(el('h2','','จัดทำเกียรติบัตรไม่สำเร็จ'),row(btn('ลองใหม่',cert,'go'),btn('ปิด',close))); } making=false; }
+  const save=async()=>{ const b=blob[at], n='เกียรติบัตรจักรวาลไตรภูมิ '+(demo?SAMPLE:me).name.replace(/[^\u0E00-\u0E7Fa-zA-Z0-9 ]/g,'')+'.jpg', f=new File([b],n,{type:'image/jpeg'}); if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); return; }catch(e){ if(e.name==='AbortError') return; } } const a=el('a'); a.href=URL.createObjectURL(b); a.download=n; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),9000); C.wrapTo('บันทึกแล้ว ดูได้ในโฟลเดอร์ดาวน์โหลด ถ้าไม่พบ ให้แตะค้างที่ภาพใหญ่แล้วเลือกบันทึก',note); };
+  choose(at); show(C.wrapTo(demo?'ตัวอย่างเกียรติบัตร':'เกียรติบัตรของ '+me.name,el('h2')),p('แตะเลือกแบบที่ชอบ'),pick,im,note,row(btn('บันทึกเกียรติบัตร',save,'go'),demo?null:btn('ชื่อผิด แก้ชื่อ',rename),btn('ปิด',close))); hp.className='wide'; }catch(e){ show(el('h2','','จัดทำเกียรติบัตรไม่สำเร็จ'),row(btn('ลองใหม่',()=>cert(demo),'go'),btn('ปิด',close))); } making=false; }
 /* แก้ตัวสะกดชื่อ โดยคะแนนเดิมตามไปด้วย */
 function rename(){ const from=keyOf(me), old=mine(); sign(()=>{ const k=keyOf(me); if(k!==from){ const a=recs(); if(!a[k]){ a[k]={...old,n:me.name,r:me.room,no:me.no,s:{...old.s}}; delete a[from]; put('trai-rec',a); if(API){ put('trai-queue',[...get('trai-queue',[]),{act:'rename',dev:DEV,id:Date.now().toString(36)+'r',from,name:me.name,room:me.room,no:me.no}]); flush(); } } } cert(); }); }
-$('mName').onclick=()=>sign(); $('mBoard').onclick=()=>board(); $('mCert').onclick=cert; paint(); flush(); C.records={board,cert,sign,flush,recs,get me(){return me}};
+$('mName').onclick=()=>sign(); $('mBoard').onclick=()=>board(); $('mCert').onclick=()=>cert(); paint(); flush(); if(DEMO) setTimeout(()=>cert(true),600);
+C.records={board,cert,sign,flush,recs,get me(){return me}};
 }
